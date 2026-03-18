@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.swp
+service-account-*.json
+*-credentials.json
+.DS_Store
+.coverage
+htmlcov/
+.pytest_cache/
