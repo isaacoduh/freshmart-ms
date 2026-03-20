@@ -20,7 +20,7 @@ class CloudLoggingFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         entry = {
-            "severity": self.SEVERITY_MAP.get(record.value, "DEFAULT"),
+            "severity": self.SEVERITY_MAP.get(record.levelno, "DEFAULT"),
             "message": record.getMessage(),
             "timestamp": datetime.now(timezone.utc).isoformat()
         }
@@ -49,7 +49,7 @@ class CloudLoggingFormatter(logging.Formatter):
 def setup_logging(service_name: str, level: int = logging.INFO):
     """Call once at service startup in the lifespan handler."""
     handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(CloudLoggingFormatter)
+    handler.setFormatter(CloudLoggingFormatter())
 
     root = logging.getLogger()
     root.handlers.clear()

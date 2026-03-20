@@ -69,3 +69,36 @@ class EventPublisher:
             "published_at": attributes.get("published_at"),
             "data": data,
         }
+
+def parse_pubsub_push(push_body: dict) -> dict:
+    """Parse a Pub/Sub push message received by a Cloud Run endpoint."""
+    import json
+    import base64
+    message = push_body.get("message", {})
+    data_b64 = message.get("data", "")
+    data = json.loads(base64.b64decode(data_b64).decode("utf-8"))
+    attributes = message.get("attributes", {})
+    return {
+        "message_id": message.get("messageId"),
+        "event_type": attributes.get("event_type"),
+        "source_service": attributes.get("source_service"),
+        "published_at": attributes.get("published_at"),
+        "data": data,
+    }
+
+
+def parse_pubsub_push(push_body: dict) -> dict:
+    """Parse a Pub/Sub push message received by a Cloud Run endpoint."""
+    import json
+    import base64
+    message = push_body.get("message", {})
+    data_b64 = message.get("data", "")
+    data = json.loads(base64.b64decode(data_b64).decode("utf-8"))
+    attributes = message.get("attributes", {})
+    return {
+        "message_id": message.get("messageId"),
+        "event_type": attributes.get("event_type"),
+        "source_service": attributes.get("source_service"),
+        "published_at": attributes.get("published_at"),
+        "data": data,
+    }
