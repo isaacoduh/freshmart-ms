@@ -100,7 +100,7 @@ async def upload_invoice(
 
     # publish event
     publisher.publish(
-        topic="documents-events",
+        topic="document-events",
         event_type="invoice.received",
         data={
             "invoice_id": str(invoice.id),
@@ -249,7 +249,7 @@ def _validate_invoice(invoice: Invoice, extracted_data: dict, db) -> list[str]:
         errors.append(f"LOW_OCR_CONFIDENCE: {invoice.ocr_confidence:.2f}")
     
     # Rule 6: Grand total must be present and positive
-    if inovice.grand_total is None or invoice.grand_total <= 0:
+    if invoice.grand_total is None or invoice.grand_total <= 0:
         errors.append("INVALID GRAND TOTAL")
     
     return errors
@@ -466,12 +466,15 @@ async def create_purchase_order(
     _po_counter += 1
     po_number = f"PO-{datetime.now().strftime('%Y')}-{_po_counter:06d}"
 
-    items_data = [item.model_dump() for item in payload.line_items]
+    items_data = [
+        {k: str(v) if isinstance(v, Decimal) else v for k, v in item.model_dump().items()}
+        for item in payload.line_items
+    ]
 
     subtotal = sum(
         Decimal(str(item.unit_price)) * item.quantity for item in payload.line_items
     )
-    vat_total = subtotal * Decima("0.02")
+    vat_total = subtotal * Decimal("0.02")
     grand_total = subtotal + vat_total
 
     po = PurchaseOrder(
